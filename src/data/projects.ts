@@ -32,8 +32,8 @@ export interface Project {
   blurb: string;
   group: GroupId;
   slug?: string;
-  /** 同一张卡片上的其他仓库，比如插件配套的客户端。 */
-  extra?: { repo: string; label: string }[];
+  /** 卡片上额外的链接，比如下载页、配套的客户端仓库。 */
+  links?: { label: string; href: string }[];
 }
 
 export const PROJECTS: Project[] = [
@@ -43,6 +43,7 @@ export const PROJECTS: Project[] = [
     blurb: '本机运行的 AI 聊天与 QQ 机器人：记忆、人格、群聊判断、表情包和管理员电脑任务。',
     group: 'shiori',
     slug: 'shiori',
+    links: [{ label: '下载页', href: 'https://iownmmiku.github.io/Shiori/' }],
   },
   {
     repo: 'shiori-extension-imagegen',
@@ -81,7 +82,7 @@ export const PROJECTS: Project[] = [
     title: 'Live2D 桌宠',
     blurb: 'AstrBot 插件加 Electron 客户端：透明置顶的 Live2D 桌宠，会聊天、能养成，多端同步。',
     group: 'astrbot',
-    extra: [{ repo: 'astrbot-desktop-pet', label: '桌面客户端' }],
+    links: [{ label: '桌面客户端', href: 'https://github.com/iownmmiku/astrbot-desktop-pet' }],
   },
   {
     repo: 'mixology-notebook',

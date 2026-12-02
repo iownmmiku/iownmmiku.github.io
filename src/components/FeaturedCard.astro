@@ -3,11 +3,14 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import type { RepoInfo } from '../lib/github';
+import { PROJECTS } from '../data/projects';
 import RepoMeta from './RepoMeta.astro';
 
 interface Props { entry: CollectionEntry<'projects'>; info?: RepoInfo; index: number }
 const { entry, info, index } = Astro.props;
 const { title, tagline, cover, coverAlt, coverPosition } = entry.data;
+// 额外链接（比如 Shiori 的下载页）和"全部项目"里的卡片用同一份，写在 projects.ts。
+const links = PROJECTS.find((p) => p.repo === entry.data.repo)?.links ?? [];
 ---
 
 <article class="featured">
@@ -18,6 +21,9 @@ const { title, tagline, cover, coverAlt, coverPosition } = entry.data;
     <span class="no hand">No.{String(index + 1).padStart(2, '0')}</span>
     <h3><a href={`/projects/${entry.id}/`}>{title}</a></h3>
     <p>{tagline}</p>
+    {links.length > 0 && (
+      <p class="chip-links">{links.map((l) => <a href={l.href} rel="noopener">{l.label} ↗</a>)}</p>
+    )}
     <RepoMeta info={info} />
   </div>
 </article>
@@ -38,4 +44,5 @@ const { title, tagline, cover, coverAlt, coverPosition } = entry.data;
   h3 a { color: var(--ink); text-decoration: none; }
   h3 a::after { content: ""; position: absolute; inset: 0; }
   p { margin: 0 0 4px; font-size: 15px; line-height: 1.75; color: var(--ink-2); flex: 1; }
+  .chip-links { flex: none; margin-bottom: 6px; }
 </style>

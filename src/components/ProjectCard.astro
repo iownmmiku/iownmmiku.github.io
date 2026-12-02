@@ -18,9 +18,9 @@ const external = !project.slug;
     </a>
   </h3>
   <p>{project.blurb}</p>
-  {project.extra && (
-    <p class="extra">
-      配套：{project.extra.map((e) => <a href={githubUrl(e.repo)} rel="noopener">{e.label} ↗</a>)}
+  {project.links && (
+    <p class="chip-links">
+      {project.links.map((l) => <a href={l.href} rel="noopener">{l.label} ↗</a>)}
     </p>
   )}
   <RepoMeta info={info} />
@@ -40,7 +40,6 @@ const external = !project.slug;
   h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .ext { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-left: 6px; font-weight: 400; }
   p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink-2); flex: 1; }
-  .extra { flex: 0; font-size: 14px; position: relative; z-index: 1; }
-  .extra a { margin-left: 4px; }
+  .chip-links { flex: 0; }
   .tag { position: absolute; top: 18px; right: 18px; font-size: 19px; color: var(--chestnut-2); transform: rotate(-4deg); }
 </style>
