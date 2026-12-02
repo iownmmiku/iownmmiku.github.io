@@ -1,0 +1,53 @@
+---
+// 佐藤栞 + 对话气泡。mood 决定用哪张 Q 版图。
+import { Image } from 'astro:assets';
+import happy from '../assets/mascot/chibi-happy.webp';
+import sleepy from '../assets/mascot/chibi-sleepy.webp';
+import annoyed from '../assets/mascot/chibi-annoyed.webp';
+
+interface Props {
+  line: string;
+  mood?: 'happy' | 'sleepy' | 'annoyed';
+  size?: 'large' | 'small';
+}
+
+const { line, mood = 'happy', size = 'large' } = Astro.props;
+const art = { happy, sleepy, annoyed }[mood];
+---
+
+<figure class:list={['mascot', size]}>
+  <blockquote class="bubble"><p>{line}</p></blockquote>
+  <Image src={art} alt="佐藤栞（Q 版）" widths={[220, 440]} sizes={size === 'large' ? '220px' : '120px'} loading={size === 'large' ? 'eager' : 'lazy'} />
+  <figcaption class="hand">— 栞</figcaption>
+</figure>
+
+<style>
+  .mascot { margin: 0; display: grid; justify-items: center; position: relative; }
+  .mascot img { width: 220px; filter: drop-shadow(0 18px 18px #8c5b4c2e); }
+  .mascot.small img { width: 120px; }
+  .bubble {
+    margin: 0 0 14px; padding: 14px 20px; max-width: 280px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: var(--shadow); position: relative; font-size: 15.5px; line-height: 1.7; color: var(--ink);
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px; width: 16px; height: 16px;
+    background: var(--card); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .bubble p { margin: 0; }
+  .small .bubble { font-size: 14.5px; padding: 12px 16px; }
+  figcaption { position: absolute; right: 6%; bottom: 8%; font-size: 24px; color: var(--chestnut-2); transform: rotate(-6deg); }
+  .small figcaption { display: none; }
+
+  /* 窄屏时项目页边上的小栞改成横排：左边人，右边气泡。 */
+  @media (max-width: 960px) {
+    .small { grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 0 14px; }
+    .small img { grid-row: 1; grid-column: 1; width: 72px; }
+    .small .bubble { grid-row: 1; grid-column: 2; margin: 0; max-width: none; }
+    .small .bubble::after { left: -1px; top: 50%; bottom: auto; transform: translate(-50%, -50%) rotate(135deg); }
+  }
+  @media (max-width: 640px) {
+    .large img { width: 160px; }
+  }
+</style>

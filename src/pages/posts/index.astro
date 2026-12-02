@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import ShioriNote from '../../components/ShioriNote.astro';
+import { SHIORI } from '../../site';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<Base title="文章" description="开发笔记和踩坑复盘。" nav="posts">
+  <section class="section wrap">
+    <div class="section-head">
+      <div><span class="kicker">notes</span><h1>文章</h1></div>
+      <ShioriNote {...SHIORI.postsPage} />
+    </div>
+    <p class="lead">开发笔记和踩坑复盘。功能介绍在项目页，这里写的是做的过程里发生了什么。</p>
+    <PostList posts={posts} />
+  </section>
+</Base>
+
+<style>
+  h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 900; }
+  .lead { margin: -8px 0 28px; color: var(--ink-2); max-width: 40em; }
+</style>

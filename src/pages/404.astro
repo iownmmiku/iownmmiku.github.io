@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Mascot from '../components/Mascot.astro';
+---
+
+<Base title="找不到页面">
+  <section class="section wrap lost">
+    <Mascot line="这里什么都没有啦……你是不是走错了？" mood="annoyed" />
+    <a class="btn primary" href="/">回首页</a>
+  </section>
+</Base>
+
+<style>
+  .lost { display: grid; justify-items: center; gap: 24px; padding-top: 72px; }
+</style>

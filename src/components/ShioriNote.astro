@@ -1,0 +1,37 @@
+---
+// 栞的一句小吐槽：圆头像 + 气泡。放在标题旁、文章末尾这类地方。
+import { Image } from 'astro:assets';
+import happy from '../assets/mascot/avatar-happy.webp';
+import sleepy from '../assets/mascot/avatar-sleepy.webp';
+import annoyed from '../assets/mascot/avatar-annoyed.webp';
+import type { Mood } from '../site';
+
+interface Props { line: string; mood?: Mood; class?: string }
+
+const { line, mood = 'happy', class: className } = Astro.props;
+const avatar = { happy, sleepy, annoyed }[mood];
+---
+
+<p class:list={['note', className]}>
+  <Image src={avatar} alt="" width={44} height={44} densities={[1, 2]} />
+  <span class="bubble"><b class="who">栞</b>{line}</span>
+</p>
+
+<style>
+  .note { display: inline-flex; align-items: center; gap: 10px; margin: 0; max-width: 100%; }
+  img {
+    flex: none; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--paper-2); border: 2px solid var(--card); box-shadow: 0 4px 10px -4px #8c5b4c66;
+  }
+  .bubble {
+    position: relative; padding: 7px 14px; border-radius: 14px;
+    background: #fbeee9; border: 1px solid #f0d5cd; color: var(--ink-2);
+    font-size: 14px; line-height: 1.6;
+  }
+  .bubble::before {
+    content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px;
+    background: inherit; border-left: 1px solid #f0d5cd; border-bottom: 1px solid #f0d5cd;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .who { font: 700 18px/1 var(--hand); color: var(--chestnut-2); margin-right: 8px; }
+</style>

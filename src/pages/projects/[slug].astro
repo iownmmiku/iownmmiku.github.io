@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Mascot from '../../components/Mascot.astro';
+import RepoMeta from '../../components/RepoMeta.astro';
+import PostList from '../../components/PostList.astro';
+import { githubUrl } from '../../site';
+import { getRepos } from '../../lib/github';
+import { getPosts, getProjectPages } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const pages = await getProjectPages();
+  return pages.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'projects'> }
+const { entry } = Astro.props;
+const { title, repo, tagline, cover, coverAlt, coverPosition, aside, mood, links } = entry.data;
+const { Content } = await render(entry);
+const info = (await getRepos()).get(repo);
+const related = (await getPosts()).filter((p) => p.data.project === entry.id);
+---
+
+<Base title={title} description={tagline} nav="projects">
+  <article>
+    <header class="head wrap">
+      <a class="back" href="/#projects">← 所有项目</a>
+      <h1>{title}</h1>
+      <p class="tagline">{tagline}</p>
+      <div class="row">
+        <div class="actions">
+          <a class="btn primary" href={githubUrl(repo)} rel="noopener">GitHub 仓库 ↗</a>
+          {links.map((l) => <a class="btn ghost" href={l.href} rel="noopener">{l.label} ↗</a>)}
+        </div>
+        <RepoMeta info={info} />
+      </div>
+    </header>
+
+    <div class="cover wrap">
+      <Image src={cover} alt={coverAlt} widths={[640, 1120, 1600]} sizes="(max-width: 1168px) 100vw, 1120px" loading="eager" style={`object-position:${coverPosition}`} />
+    </div>
+
+    <div class="layout wrap">
+      <div class="prose"><Content /></div>
+      {aside && (
+        <aside>
+          <div class="sticky"><Mascot line={aside} mood={mood} size="small" /></div>
+        </aside>
+      )}
+    </div>
+
+    {related.length > 0 && (
+      <section class="section wrap">
+        <div class="section-head"><div><span class="kicker">notes</span><h2>相关文章</h2></div></div>
+        <PostList posts={related} />
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .head { padding: 44px 0 28px; }
+  .back { font-size: 14.5px; text-decoration: none; color: var(--muted); }
+  .back:hover { color: var(--chestnut); }
+  h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 900; margin: 14px 0 12px; }
+  .tagline { margin: 0; max-width: 40em; font-size: 18px; color: var(--ink-2); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 26px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .cover img {
+    width: 100%; max-height: 560px; object-fit: cover;
+    border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow-lift); background: var(--paper-2);
+  }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 720px) 240px; justify-content: space-between; gap: 48px; padding-top: 48px; }
+  .sticky { position: sticky; top: 100px; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { order: -1; }
+  }
+  @media (max-width: 640px) {
+    .head { padding-top: 32px; }
+    .tagline { font-size: 16.5px; }
+    .cover img { border-radius: 16px; max-height: 360px; }
+  }
+</style>

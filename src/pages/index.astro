@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Mascot from '../components/Mascot.astro';
+import FeaturedCard from '../components/FeaturedCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostList from '../components/PostList.astro';
+import ShioriNote from '../components/ShioriNote.astro';
+import { SHIORI, SITE, githubUrl } from '../site';
+import { GROUPS, PROJECTS } from '../data/projects';
+import { getRepos } from '../lib/github';
+import { getPosts, getProjectPages } from '../lib/content';
+
+const [repos, featured, posts] = await Promise.all([getRepos(), getProjectPages(), getPosts()]);
+---
+
+<Base>
+  <section class="hero wrap">
+    <div class="intro">
+      <p class="hello hand">hello there!</p>
+      <h1>{SITE.title}</h1>
+      <p class="lead">{SITE.description}</p>
+      <div class="actions">
+        <a class="btn primary" href="#projects">看看做了什么</a>
+        <a class="btn ghost" href={githubUrl()} rel="noopener">GitHub 主页 ↗</a>
+      </div>
+    </div>
+    <Mascot line={SITE.mascotLine} />
+  </section>
+
+  <section class="section wrap" id="featured">
+    <div class="section-head">
+      <div><span class="kicker">featured</span><h2>主力项目</h2></div>
+      <ShioriNote {...SHIORI.featured} />
+    </div>
+    <div class="featured-grid">
+      {featured.map((entry, i) => <FeaturedCard entry={entry} info={repos.get(entry.data.repo)} index={i} />)}
+    </div>
+  </section>
+
+  <section class="section wrap" id="projects">
+    <div class="section-head">
+      <div><span class="kicker">all projects</span><h2>全部项目</h2></div>
+      <a href={githubUrl() + '?tab=repositories'} rel="noopener">GitHub 上的全部仓库 ↗</a>
+    </div>
+    {GROUPS.map((group) => {
+      const items = PROJECTS.filter((p) => p.group === group.id);
+      return items.length > 0 && (
+        <div class="group">
+          <div class="group-head">
+            <h3>{group.title}</h3>
+            <p>{group.note}</p>
+            {group.shiori && <ShioriNote class="group-note" {...group.shiori} />}
+          </div>
+          <div class="cards">
+            {items.map((p) => <ProjectCard project={p} info={repos.get(p.repo)} />)}
+          </div>
+        </div>
+      );
+    })}
+  </section>
+
+  <section class="section wrap" id="posts">
+    <div class="section-head">
+      <div><span class="kicker">notes</span><h2>最近写的</h2></div>
+      <ShioriNote {...SHIORI.posts} />
+      {posts.length > 5 && <a href="/posts/">全部文章 →</a>}
+    </div>
+    <PostList posts={posts.slice(0, 5)} />
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 40px;
+    padding: 64px 0 24px;
+  }
+  .hello { margin: 0; font-size: 30px; color: var(--chestnut-2); transform: rotate(-3deg); transform-origin: left; }
+  h1 { font-size: clamp(36px, 5.4vw, 60px); font-weight: 900; margin: 6px 0 18px; }
+  .lead { max-width: 34em; margin: 0; font-size: 18px; color: var(--ink-2); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+  .featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+  .group + .group { margin-top: 44px; }
+  .group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 18px; }
+  .group-head :global(.group-note) { margin-left: auto; }
+  .group-head h3 { font-size: 20px; font-weight: 900; }
+  .group-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 40px; justify-items: start; }
+    .hero :global(.mascot) { justify-self: center; }
+    .featured-grid { grid-template-columns: 1fr; max-width: 560px; }
+  }
+  @media (max-width: 640px) {
+    .lead { font-size: 16.5px; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+// 首页"主力项目"的大卡片：上面是图，下面是一句话。
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import type { RepoInfo } from '../lib/github';
+import RepoMeta from './RepoMeta.astro';
+
+interface Props { entry: CollectionEntry<'projects'>; info?: RepoInfo; index: number }
+const { entry, info, index } = Astro.props;
+const { title, tagline, cover, coverAlt, coverPosition } = entry.data;
+---
+
+<article class="featured">
+  <div class="shot">
+    <Image src={cover} alt={coverAlt} widths={[400, 800]} sizes="(max-width: 860px) 100vw, 360px" style={`object-position:${coverPosition}`} />
+  </div>
+  <div class="body">
+    <span class="no hand">No.{String(index + 1).padStart(2, '0')}</span>
+    <h3><a href={`/projects/${entry.id}/`}>{title}</a></h3>
+    <p>{tagline}</p>
+    <RepoMeta info={info} />
+  </div>
+</article>
+
+<style>
+  .featured {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: var(--shadow); transition: transform .25s, box-shadow .25s;
+  }
+  .featured:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .featured:hover img { transform: scale(1.03); }
+  .shot { aspect-ratio: 16 / 11; overflow: hidden; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 18px 22px 22px; flex: 1; }
+  .no { font-size: 20px; color: var(--chestnut-2); line-height: 1; }
+  h3 { font-size: 22px; font-weight: 900; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a::after { content: ""; position: absolute; inset: 0; }
+  p { margin: 0 0 4px; font-size: 15px; line-height: 1.75; color: var(--ink-2); flex: 1; }
+</style>

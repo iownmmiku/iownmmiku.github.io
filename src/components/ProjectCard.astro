@@ -1,0 +1,46 @@
+---
+// 首页"全部项目"里的小卡片。有项目页就进项目页，没有就直接去 GitHub。
+import type { Project } from '../data/projects';
+import type { RepoInfo } from '../lib/github';
+import { githubUrl } from '../site';
+import RepoMeta from './RepoMeta.astro';
+
+interface Props { project: Project; info?: RepoInfo }
+const { project, info } = Astro.props;
+const href = project.slug ? `/projects/${project.slug}/` : githubUrl(project.repo);
+const external = !project.slug;
+---
+
+<article class="card">
+  <h3>
+    <a href={href} rel={external ? 'noopener' : undefined}>
+      {project.title}{external && <span class="ext" aria-label="（GitHub 仓库）">↗</span>}
+    </a>
+  </h3>
+  <p>{project.blurb}</p>
+  {project.extra && (
+    <p class="extra">
+      配套：{project.extra.map((e) => <a href={githubUrl(e.repo)} rel="noopener">{e.label} ↗</a>)}
+    </p>
+  )}
+  <RepoMeta info={info} />
+  {project.slug && <span class="tag hand">有介绍页</span>}
+</article>
+
+<style>
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 10px;
+    padding: 22px 22px 20px; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: #dcc8b9; }
+  h3 { font-size: 19px; font-weight: 900; padding-right: 72px; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  /* 整张卡都能点 */
+  h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .ext { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+  p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink-2); flex: 1; }
+  .extra { flex: 0; font-size: 14px; position: relative; z-index: 1; }
+  .extra a { margin-left: 4px; }
+  .tag { position: absolute; top: 18px; right: 18px; font-size: 19px; color: var(--chestnut-2); transform: rotate(-4deg); }
+</style>

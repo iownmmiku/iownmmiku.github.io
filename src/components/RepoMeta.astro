@@ -1,0 +1,24 @@
+---
+import type { RepoInfo } from '../lib/github';
+import { formatDate } from '../lib/github';
+
+interface Props { info?: RepoInfo }
+const { info } = Astro.props;
+
+// GitHub 上的语言颜色
+const LANG_COLORS: Record<string, string> = {
+  Python: '#3572A5',
+  JavaScript: '#e0c200',
+  TypeScript: '#3178c6',
+  HTML: '#e34c26',
+  Vue: '#41b883',
+};
+---
+
+{info && (
+  <div class="meta">
+    {info.language && <span class="lang" style={`--dot:${LANG_COLORS[info.language] ?? 'var(--chestnut-2)'}`}>{info.language}</span>}
+    {info.stars > 0 && <span title="GitHub 星标">★ {info.stars}</span>}
+    {info.pushedAt && <span>更新于 {formatDate(info.pushedAt)}</span>}
+  </div>
+)}

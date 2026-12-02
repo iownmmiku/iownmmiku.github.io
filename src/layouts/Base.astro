@@ -1,0 +1,106 @@
+---
+import '../styles/global.css';
+import ShioriNote from '../components/ShioriNote.astro';
+import { SHIORI, SITE, githubUrl } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 当前所在栏目，用来高亮导航。 */
+  nav?: 'projects' | 'posts' | 'about';
+}
+
+const { title, description = SITE.description, nav } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const links = [
+  { id: 'projects', href: '/#projects', label: '项目' },
+  { id: 'posts', href: '/posts/', label: '文章' },
+  { id: 'about', href: '/about/', label: '关于' },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Noto+Serif+SC:wght@600;900&display=swap" />
+  </head>
+  <body>
+    <a class="skip visually-hidden" href="#main">跳到正文</a>
+    <header class="nav">
+      <div class="wrap">
+        <a class="logo" href="/">
+          <img src="/favicon.png" alt="" width="34" height="34" />
+          <span>{SITE.title}</span>
+        </a>
+        <nav aria-label="主导航">
+          {links.map((l) => (
+            <a href={l.href} aria-current={nav === l.id ? 'page' : undefined}>{l.label}</a>
+          ))}
+          <a class="gh" href={githubUrl()} rel="noopener">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <ShioriNote class="footer-note" {...SHIORI.footer} />
+        <p>© {new Date().getFullYear()} {SITE.github} · 用 Astro 搭的静态站，放在 GitHub Pages 上</p>
+        <p>看板娘佐藤栞是 <a href={githubUrl('Shiori')}>Shiori</a> 的原创角色</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    background: #f8f1eacc;
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid #eadcd099;
+  }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 900 19px/1 var(--serif); }
+  .logo img { width: 34px; height: 34px; border-radius: 9px; }
+  nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  nav a { color: var(--ink-2); text-decoration: none; position: relative; }
+  nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px;
+    background: var(--chestnut); transform: scaleX(0); transform-origin: left; transition: transform .25s;
+  }
+  nav a:hover { color: var(--ink); }
+  nav a:hover::after, nav a[aria-current='page']::after { transform: scaleX(1); }
+  nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
+  nav .gh { padding: 6px 14px; border-radius: 999px; background: var(--navy); color: #fbf4ee; font-weight: 600; font-size: 14px; }
+  nav .gh::after { display: none; }
+  nav .gh:hover { background: var(--navy-2); color: #fff; }
+  .skip:focus { position: fixed; left: 12px; top: 12px; width: auto; height: auto; clip: auto; z-index: 100; padding: 8px 14px; background: var(--card); border-radius: 8px; }
+
+  .footer { margin-top: 48px; padding: 32px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  .footer p { margin: 0; }
+  .footer :global(.footer-note) { flex-basis: 100%; margin-bottom: 12px; }
+
+  @media (max-width: 640px) {
+    .nav .wrap { height: 60px; }
+    .logo span { font-size: 16px; }
+    nav { gap: 14px; font-size: 14px; }
+    nav .gh { display: none; }
+  }
+  @media (max-width: 340px) {
+    .logo span { display: none; }
+  }
+</style>

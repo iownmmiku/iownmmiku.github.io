@@ -1,0 +1,50 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ShioriNote from '../../components/ShioriNote.astro';
+import { formatDate } from '../../lib/github';
+import { getPosts, getProjectPages } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'posts'> }
+const { entry } = Astro.props;
+const { title, date, summary, project, shiori, shioriMood } = entry.data;
+const { Content } = await render(entry);
+const projectPage = project ? (await getProjectPages()).find((p) => p.id === project) : undefined;
+---
+
+<Base title={title} description={summary} nav="posts">
+  <article class="wrap post">
+    <header>
+      <a class="back" href="/posts/">← 所有文章</a>
+      <p class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {projectPage && <span>· 关于 <a href={`/projects/${projectPage.id}/`}>{projectPage.data.title}</a></span>}
+      </p>
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+    </header>
+    <div class="prose"><Content /></div>
+    {shiori && (
+      <footer class="after">
+        <span class="hand">读后感</span>
+        <ShioriNote line={shiori} mood={shioriMood} />
+      </footer>
+    )}
+  </article>
+</Base>
+
+<style>
+  .post { max-width: 760px; padding-top: 44px; }
+  .back { font-size: 14.5px; text-decoration: none; color: var(--muted); }
+  .back:hover { color: var(--chestnut); }
+  .meta { margin-top: 18px; font-size: 14.5px; }
+  h1 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 900; margin: 10px 0 14px; }
+  .summary { margin: 0 0 36px; padding-bottom: 28px; border-bottom: 1px solid var(--line); font-size: 18px; color: var(--ink-2); }
+  .after { margin-top: 48px; padding-top: 24px; border-top: 1px dashed var(--line); display: grid; gap: 10px; justify-items: start; }
+  .after .hand { font-size: 22px; color: var(--chestnut-2); }
+</style>

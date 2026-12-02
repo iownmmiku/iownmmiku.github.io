@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import stand from '../assets/mascot/stand.webp';
+import { SITE, githubUrl } from '../site';
+---
+
+<Base title="关于" nav="about">
+  <section class="section wrap about">
+    <div class="text">
+      <span class="kicker hand">about</span>
+      <h1>关于这里</h1>
+      <div class="prose">
+        <p>我是 <a href={githubUrl()}>{SITE.github}</a>，平时主要写 QQ 机器人和 AstrBot 插件，偶尔也做点和机器人无关的小工具。</p>
+        <p>GitHub 上能看到代码和 README，但看不到它们跑起来是什么样、当初为什么这么设计、中间踩了哪些坑。这个站就是放这些东西的。</p>
+
+        <h2>看板娘</h2>
+        <p>图里这位是佐藤栞，<a href={githubUrl('Shiori')}>Shiori</a> 预装的原创人格：东京的高二学生，轻音社贝斯手，嘴硬心软。她在这里负责带路，偶尔在项目页边上吐槽两句。</p>
+
+        <h2>联系</h2>
+        <p>对哪个项目有问题或想法，最快的方式是去对应仓库开 Issue。</p>
+      </div>
+    </div>
+    <figure class="stand">
+      <Image src={stand} alt="佐藤栞立绘" widths={[300, 600]} sizes="300px" />
+    </figure>
+  </section>
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 680px) 300px; justify-content: space-between; gap: 48px; align-items: start; }
+  .kicker { display: block; font-size: 22px; color: var(--chestnut-2); margin-bottom: 6px; }
+  h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 900; margin-bottom: 24px; }
+  .stand { margin: 0; position: sticky; top: 90px; }
+  .stand img { width: 300px; filter: drop-shadow(0 24px 24px #8c5b4c2e); }
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+    .stand { position: static; justify-self: center; order: -1; }
+    .stand img { width: 180px; }
+  }
+</style>
