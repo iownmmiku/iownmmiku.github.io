@@ -6,6 +6,7 @@ cover: ../../assets/shiori/hero.webp
 coverAlt: 佐藤栞围着格子围巾、拿着冰美式的插画
 coverPosition: 80% 25%
 order: 1
+featured: true
 aside: 我才不是这个软件的吉祥物……好吧，默认人格确实是我。
 mood: happy
 links:

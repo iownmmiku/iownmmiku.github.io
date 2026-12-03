@@ -24,7 +24,6 @@ const external = !project.slug;
     </p>
   )}
   <RepoMeta info={info} />
-  {project.slug && <span class="tag hand">有介绍页</span>}
 </article>
 
 <style>
@@ -34,12 +33,11 @@ const external = !project.slug;
     border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s, border-color .2s;
   }
   .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: #dcc8b9; }
-  h3 { font-size: 19px; font-weight: 900; padding-right: 72px; }
+  h3 { font-size: 19px; font-weight: 900; }
   h3 a { color: var(--ink); text-decoration: none; }
   /* 整张卡都能点 */
   h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .ext { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-left: 6px; font-weight: 400; }
   p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink-2); flex: 1; }
   .chip-links { flex: 0; }
-  .tag { position: absolute; top: 18px; right: 18px; font-size: 19px; color: var(--chestnut-2); transform: rotate(-4deg); }
 </style>

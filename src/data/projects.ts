@@ -50,6 +50,7 @@ export const PROJECTS: Project[] = [
     title: 'Shiori 生图扩展',
     blurb: '让角色在 QQ 里画画、拍照、自拍和改图，支持 OpenAI 兼容接口、Gemini、NovelAI、ComfyUI。',
     group: 'shiori',
+    slug: 'imagegen',
   },
   {
     repo: 'astrbot_plugin_astrcraft',
@@ -70,18 +71,21 @@ export const PROJECTS: Project[] = [
     title: '角色生活日程',
     blurb: '按人设和世界观生成日程，忙的时候慢回，忙完合并补回，附带生活手帐网页。',
     group: 'astrbot',
+    slug: 'persona-schedule',
   },
   {
     repo: 'astrbot_plugin_persona_canvas',
-    title: 'Persona Canvas',
-    blurb: '按人设生图，网页里管理，还能主动给 QQ 发消息。',
+    title: '随想画卷',
+    blurb: '角色先决定愿不愿意拍照，再生图、换装、改图；记得自己穿着什么，还会主动发消息和早安。',
     group: 'astrbot',
+    slug: 'persona-canvas',
   },
   {
     repo: 'astrbot_plugin_desktop_pet',
     title: 'Live2D 桌宠',
     blurb: 'AstrBot 插件加 Electron 客户端：透明置顶的 Live2D 桌宠，会聊天、能养成，多端同步。',
     group: 'astrbot',
+    slug: 'desktop-pet',
     links: [{ label: '桌面客户端', href: 'https://github.com/iownmmiku/astrbot-desktop-pet' }],
   },
   {
@@ -89,5 +93,6 @@ export const PROJECTS: Project[] = [
     title: '调酒手册',
     blurb: '离线优先的个人调酒手册：271 款配方、按酒柜算能调什么、调酒师推荐，支持 Android 和浏览器。',
     group: 'other',
+    slug: 'mixology',
   },
 ];

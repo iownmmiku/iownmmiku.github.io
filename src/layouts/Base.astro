@@ -1,4 +1,7 @@
 ---
+// 字体随站点打包（按字符范围切片，只下载页面用到的那几片），不依赖 Google Fonts。
+import '@fontsource-variable/noto-serif-sc';
+import '@fontsource-variable/caveat';
 import '../styles/global.css';
 import ShioriNote from '../components/ShioriNote.astro';
 import { SHIORI, SITE, githubUrl } from '../site';
@@ -8,10 +11,15 @@ interface Props {
   description?: string;
   /** 当前所在栏目，用来高亮导航。 */
   nav?: 'projects' | 'posts' | 'about';
+  /** 分享到聊天软件时的预览图（站内路径），不给就用 public/og.jpg。 */
+  image?: string;
+  type?: 'website' | 'article';
 }
 
-const { title, description = SITE.description, nav } = Astro.props;
+const { title, description = SITE.description, nav, image = '/og.jpg', type = 'website' } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
 const links = [
   { id: 'projects', href: '/#projects', label: '项目' },
   { id: 'posts', href: '/posts/', label: '文章' },
@@ -26,12 +34,16 @@ const links = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f8f1ea" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Noto+Serif+SC:wght@600;900&display=swap" />
   </head>
   <body>
     <a class="skip visually-hidden" href="#main">跳到正文</a>

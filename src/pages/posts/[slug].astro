@@ -17,7 +17,7 @@ const { Content } = await render(entry);
 const projectPage = project ? (await getProjectPages()).find((p) => p.id === project) : undefined;
 ---
 
-<Base title={title} description={summary} nav="posts">
+<Base title={title} description={summary} nav="posts" type="article">
   <article class="wrap post">
     <header>
       <a class="back" href="/posts/">← 所有文章</a>

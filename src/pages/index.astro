@@ -10,7 +10,8 @@ import { GROUPS, PROJECTS } from '../data/projects';
 import { getRepos } from '../lib/github';
 import { getPosts, getProjectPages } from '../lib/content';
 
-const [repos, featured, posts] = await Promise.all([getRepos(), getProjectPages(), getPosts()]);
+const [repos, pages, posts] = await Promise.all([getRepos(), getProjectPages(), getPosts()]);
+const featured = pages.filter((p) => p.data.featured && p.data.cover);
 ---
 
 <Base>

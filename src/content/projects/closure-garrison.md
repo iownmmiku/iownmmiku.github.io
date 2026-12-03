@@ -5,7 +5,8 @@ tagline: 在 QQ 里扫码绑定森空岛，出图查看明日方舟「卫戍协�
 cover: ../../assets/garrison/5-push.png
 coverAlt: 新对局播报卡：本局高光、阵容、盟约和 Boss 击杀（示例数据）
 coverPosition: top
-order: 3
+order: 4
+featured: true
 aside: 我又不玩这个。……不过三连败那张卡上的表情，确实有点好笑。
 mood: annoyed
 ---

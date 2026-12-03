@@ -24,8 +24,21 @@ npm run dev
 ### 加一个项目页
 
 1. 截图放进 `src/assets/<项目>/`。
-2. 新建 `src/content/projects/<slug>.md`，照着现有的写 frontmatter（`cover` 写相对路径）。
+2. 新建 `src/content/projects/<slug>.md`，照着现有的写 frontmatter（图片都写相对路径）。
 3. 在 `src/data/projects.ts` 对应项目上加 `slug: '<slug>'`，首页卡片就会链到这一页。
+
+项目页 frontmatter 里几个可选项：
+
+| 字段 | 作用 |
+| --- | --- |
+| `cover` | 顶部大图。没有截图可以不写 |
+| `coverPosition` | 大图裁切时保留哪块，比如 `top`、`80% 25%` |
+| `coverFit: contain` | 整张放进去不裁，适合透明底插画 |
+| `icon` | 标题旁的方形小图标 |
+| `featured: true` | 放进首页"主力项目"（要有 `cover`） |
+| `order` | 排序：主力项目和页底"上一个 / 下一个"都按它 |
+
+分享到聊天软件时的预览图：有铺满的 `cover` 就用它，否则用 `public/og.jpg`。
 
 ### 写一篇文章
 

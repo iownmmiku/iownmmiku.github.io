@@ -14,9 +14,9 @@
   --navy-2: #4a4362;
   --sakura: #efc4bc;
   --coral: #c56a59;
-  --serif: "Noto Serif SC", "Source Han Serif SC", "Source Han Serif", "Songti SC", "STSong", serif;
+  --serif: "Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif SC", "Source Han Serif", "Songti SC", "STSong", serif;
   --sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
-  --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --hand: "Caveat Variable", "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --mono: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
   --shadow: 0 1px 2px #2e252c0d, 0 18px 40px -24px #2e252c40;
   --shadow-lift: 0 2px 4px #2e252c12, 0 26px 48px -24px #2e252c59;

@@ -5,7 +5,8 @@ tagline: 让 AstrBot 的机器人以真实玩家身份进入 Minecraft：自己�
 cover: ../../assets/astrcraft/webui-overview.jpg
 coverAlt: Astrcraft 网页控制台的世界总览页（演示数据）
 coverPosition: top
-order: 2
+order: 3
+featured: true
 aside: 她在方块世界里过得比我还规律……天黑就回屋睡觉，真的假的。
 mood: sleepy
 links:

@@ -15,7 +15,7 @@ const links = PROJECTS.find((p) => p.repo === entry.data.repo)?.links ?? [];
 
 <article class="featured">
   <div class="shot">
-    <Image src={cover} alt={coverAlt} widths={[400, 800]} sizes="(max-width: 860px) 100vw, 360px" style={`object-position:${coverPosition}`} />
+    {cover && <Image src={cover} alt={coverAlt} widths={[400, 800]} sizes="(max-width: 860px) 100vw, 360px" style={`object-position:${coverPosition}`} />}
   </div>
   <div class="body">
     <span class="no hand">No.{String(index + 1).padStart(2, '0')}</span>
