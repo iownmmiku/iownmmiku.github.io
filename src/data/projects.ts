@@ -22,7 +22,7 @@ export const GROUPS: { id: GroupId; title: string; note: string; shiori?: { line
     id: 'other',
     title: '其他',
     note: '和机器人无关的小东西。',
-    shiori: { line: '调酒手册？我还未成年，跟我没关系。', mood: 'sleepy' },
+    shiori: { line: '调酒手册，还有喝酒的游戏……我还未成年，跟我没关系。', mood: 'sleepy' },
   },
 ];
 
@@ -94,5 +94,20 @@ export const PROJECTS: Project[] = [
     blurb: '离线优先的个人调酒手册：271 款配方、按酒柜算能调什么、调酒师推荐，支持 Android 和浏览器。',
     group: 'other',
     slug: 'mixology',
+  },
+  {
+    repo: 'Hako',
+    title: '次元匣',
+    blurb: 'Android 上看漫画、读小说、找番剧：内容源插件、Bangumi 追番，磁力链接边下边播。',
+    group: 'other',
+    slug: 'hako',
+  },
+  {
+    repo: 'PUKEY-Amiya-Mod',
+    title: '阿米娅替换 Mod',
+    blurb: '把《PUKEY GODDESS SHOT TRICK》里的女神换成明日方舟的阿米娅，动作视频、开场动画和 CG 逐张重画。',
+    group: 'other',
+    slug: 'amiya-mod',
+    links: [{ label: 'Nexus Mods', href: 'https://www.nexusmods.com/drunkengoddessreflux/mods/65' }],
   },
 ];
