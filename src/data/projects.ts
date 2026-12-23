@@ -98,7 +98,7 @@ export const PROJECTS: Project[] = [
   {
     repo: 'Hako',
     title: '次元匣',
-    blurb: 'Android 上看漫画、读小说、找番剧：内容源插件、Bangumi 追番，磁力链接边下边播。',
+    blurb: '在 Android 和 Windows 上看漫画、读小说、找番剧：内容源插件、Bangumi 追番，手机上磁力链接边下边播。',
     group: 'other',
     slug: 'hako',
   },
