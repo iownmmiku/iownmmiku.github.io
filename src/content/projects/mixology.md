@@ -5,6 +5,7 @@ tagline: 离线优先的个人调酒手册：271 款配方，按酒柜里有什�
 cover: ../../assets/mixology/home.webp
 coverAlt: 调酒手册 1.5 的桌面首页：今日一杯、柜中可调、最近调过和基酒索引
 coverPosition: top
+thumb: ../../assets/thumbs/mixology.webp
 order: 8
 aside: 排成印刷酒单的样子，还挺好看的。……我说的是排版，不是酒。
 mood: sleepy

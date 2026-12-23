@@ -1,26 +1,32 @@
 ---
 // 首页"全部项目"里的小卡片。有项目页就进项目页，没有就直接去 GitHub。
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
 import type { Project } from '../data/projects';
 import type { RepoInfo } from '../lib/github';
 import { githubUrl } from '../site';
 import RepoMeta from './RepoMeta.astro';
 
-interface Props { project: Project; info?: RepoInfo }
-const { project, info } = Astro.props;
+interface Props { project: Project; info?: RepoInfo; page?: CollectionEntry<'projects'>; index?: number }
+const { project, info, page, index = 0 } = Astro.props;
 const href = project.slug ? `/projects/${project.slug}/` : githubUrl(project.repo);
 const external = !project.slug;
+const thumb = page?.data.thumb ?? page?.data.icon;
 ---
 
-<article class="card">
-  <h3>
-    <a href={href} rel={external ? 'noopener' : undefined}>
-      {project.title}{external && <span class="ext" aria-label="（GitHub 仓库）">↗</span>}
-    </a>
-  </h3>
+<article class="card" data-card={href} data-enter="rise" style={`--i:${index % 3}`}>
+  <div class="head">
+    {thumb && <Image class="thumb" data-vt="cover" src={thumb} alt="" width={56} height={56} densities={[1, 2, 3]} />}
+    <h3>
+      <a href={href} rel={external ? 'noopener' : undefined}>
+        <span data-vt="title">{project.title}</span>{external && <span class="ext" aria-label="（GitHub 仓库）">↗</span>}
+      </a>
+    </h3>
+  </div>
   <p>{project.blurb}</p>
   {project.links && (
     <p class="chip-links">
-      {project.links.map((l) => <a href={l.href} rel="noopener">{l.label} ↗</a>)}
+      {project.links.map((l) => <a href={l.href} rel="noopener">{l.label} <span class="arr">↗</span></a>)}
     </p>
   )}
   <RepoMeta info={info} />
@@ -28,15 +34,22 @@ const external = !project.slug;
 
 <style>
   .card {
-    position: relative; display: flex; flex-direction: column; gap: 10px;
+    position: relative; display: flex; flex-direction: column; gap: 12px;
     padding: 22px 22px 20px; background: var(--card); border: 1px solid var(--line);
-    border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s, border-color .2s;
+    border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .3s var(--ease-out), box-shadow .3s, border-color .2s;
   }
-  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: #dcc8b9; }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: #dcc8b9; }
+  .head { display: flex; align-items: center; gap: 14px; }
+  .thumb {
+    flex: none; width: 56px; height: 56px; border-radius: 15px; object-fit: cover; background: var(--paper-2);
+    box-shadow: 0 0 0 1px #2e252c14, 0 6px 12px -8px #2e252c80; transition: transform .35s var(--ease-pop);
+  }
+  :global(.motion) .card:hover .thumb { transform: rotate(-5deg) scale(1.08); }
   h3 { font-size: 19px; font-weight: 900; }
   h3 a { color: var(--ink); text-decoration: none; }
+  h3 [data-vt] { display: inline-block; }
   /* 整张卡都能点 */
-  h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
   .ext { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-left: 6px; font-weight: 400; }
   p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink-2); flex: 1; }
   .chip-links { flex: 0; }

@@ -8,7 +8,7 @@ import { SITE, githubUrl } from '../site';
 <Base title="关于" nav="about">
   <section class="section wrap about">
     <div class="text">
-      <span class="kicker hand">about</span>
+      <span class="kicker hand" data-enter="write">about</span>
       <h1>关于这里</h1>
       <div class="prose">
         <p>我是 <a href={githubUrl()}>{SITE.github}</a>，平时主要写 QQ 机器人和 AstrBot 插件，偶尔也做点和机器人无关的小工具。</p>
@@ -21,7 +21,7 @@ import { SITE, githubUrl } from '../site';
         <p>对哪个项目有问题或想法，最快的方式是去对应仓库开 Issue。</p>
       </div>
     </div>
-    <figure class="stand">
+    <figure class="stand" data-enter="rise">
       <Image src={stand} alt="佐藤栞立绘" widths={[300, 600]} sizes="300px" />
     </figure>
   </section>
@@ -32,7 +32,9 @@ import { SITE, githubUrl } from '../site';
   .kicker { display: block; font-size: 22px; color: var(--chestnut-2); margin-bottom: 6px; }
   h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 900; margin-bottom: 24px; }
   .stand { margin: 0; position: sticky; top: 90px; }
-  .stand img { width: 300px; filter: drop-shadow(0 24px 24px #8c5b4c2e); }
+  .stand img { width: 300px; filter: drop-shadow(0 24px 24px #8c5b4c2e); transform-origin: 50% 100%; }
+  :global(.motion) .stand img { animation: breathe 4.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { scale: 1.003 .994; } }
   @media (max-width: 860px) {
     .about { grid-template-columns: 1fr; }
     .stand { position: static; justify-self: center; order: -1; }

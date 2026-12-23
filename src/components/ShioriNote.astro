@@ -12,7 +12,7 @@ const { line, mood = 'happy', class: className } = Astro.props;
 const avatar = { happy, sleepy, annoyed }[mood];
 ---
 
-<p class:list={['note', className]}>
+<p class:list={['note', className]} data-enter="note">
   <Image src={avatar} alt="" width={44} height={44} densities={[1, 2]} />
   <span class="bubble"><b class="who">栞</b>{line}</span>
 </p>
@@ -33,5 +33,8 @@ const avatar = { happy, sleepy, annoyed }[mood];
     background: inherit; border-left: 1px solid #f0d5cd; border-bottom: 1px solid #f0d5cd;
     transform: translateY(-50%) rotate(45deg);
   }
+  /* 滚到了才出声：头像先弹出来，气泡再从尾巴那头展开。 */
+  :global(.motion .in:not(.still)[data-enter='note']) > img { animation: pop .4s var(--wait, 0s) var(--ease-pop) backwards; }
+  :global(.motion .in:not(.still)[data-enter='note']) > .bubble { animation: pop .38s calc(var(--wait, 0s) + .16s) var(--ease-pop) backwards; transform-origin: -8px 50%; }
   .who { font: 700 18px/1 var(--hand); color: var(--chestnut-2); margin-right: 8px; }
 </style>

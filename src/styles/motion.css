@@ -1,0 +1,60 @@
+/* 全站动效。html.motion 由 src/scripts/boot.js 加上；系统设了"减少动态效果"时没有这个类，下面的入场都不播。 */
+:root {
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-pop: cubic-bezier(.3, 1.5, .5, 1);
+}
+
+/* ---------- 滚动入场：写在元素上的 data-enter="…"，--i 是错开的顺序 ---------- */
+.motion [data-enter]:not(.in) { opacity: 0; }
+.motion .in:not(.still)[data-enter] { animation-delay: calc(var(--wait, 0s) + var(--i, 0) * 90ms); animation-fill-mode: backwards; }
+
+/* 手写小标：从左往右写出来 */
+.motion .in:not(.still)[data-enter='write'] { animation-name: write; animation-duration: .7s; animation-timing-function: cubic-bezier(.5, .1, .4, 1); }
+/* 大卡片：像发照片一样落下来，--tilt 是起手的角度 */
+.motion .in:not(.still)[data-enter='deal'] { animation-name: deal; animation-duration: .75s; animation-timing-function: var(--ease-out); }
+/* 小卡片、列表行 */
+.motion .in:not(.still)[data-enter='rise'] { animation-name: rise; animation-duration: .5s; animation-timing-function: var(--ease-out); }
+
+@keyframes write { from { clip-path: inset(-30% 100% -30% -5%); } to { clip-path: inset(-30% -8% -30% -5%); } }
+@keyframes deal { from { opacity: 0; transform: translateY(-46px) rotate(var(--tilt, -4deg)) scale(1.05); } 45% { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes char { from { opacity: 0; } }
+
+/* 开场动画等第一帧画出来再走 */
+.motion:not(.seen):not(.go) :is(.hero, .mascot) * { animation-play-state: paused !important; }
+
+@media print { .motion [data-enter] { opacity: 1 !important; } }
+
+/* ---------- 换页 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--ease-out); }
+::view-transition-old(root) { animation: vt-out .16s ease-in both; }
+::view-transition-new(root) { animation: vt-in .36s .08s var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* 封面：两边裁切不同，变形时统一铺满再裁 */
+::view-transition-image-pair(project-cover) { overflow: clip; border-radius: 22px; }
+::view-transition-old(project-cover), ::view-transition-new(project-cover) { width: 100%; height: 100%; object-fit: cover; }
+/* 标题：只按高度缩放，字不会被拉扁 */
+::view-transition-old(project-title), ::view-transition-new(project-title) { width: auto; height: 100%; }
+
+/* 看大图时底下的页面不动，只有图在变 */
+.zooming::view-transition-old(root), .zooming::view-transition-new(root) { animation-duration: .25s; animation-delay: 0s; animation-name: none; }
+.zooming::view-transition-new(root) { animation-name: vt-fade; }
+@keyframes vt-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---------- 点得动的东西 ---------- */
+.arr { display: inline-block; transition: transform .25s var(--ease-out); }
+@media (hover: hover) {
+  .motion a:hover > .arr { transform: translate(2px, -2px); }
+}
+.motion .btn:active { transform: scale(.96); transition-duration: .08s; }
+/* 只对页内跳转平滑滚动；从别的页面跳到 /#projects 时直接到位 */
+html.motion:focus-within { scroll-behavior: smooth; }

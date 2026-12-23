@@ -5,6 +5,7 @@ tagline: 让角色按自己的人设过日子：每天有生活、工作、休�
 cover: ../../assets/schedule/archive-preview.webp
 coverAlt: 角色日程的生活档案页（演示人设和测试数据）
 coverPosition: top
+thumb: ../../assets/thumbs/persona-schedule.webp
 order: 5
 aside: 忙的时候不回消息……我平时本来就这样啊，这也要专门做成插件？
 mood: annoyed

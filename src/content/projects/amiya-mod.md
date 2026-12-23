@@ -5,6 +5,7 @@ tagline: 把《PUKEY GODDESS SHOT TRICK》（酒鬼女神的酒诡）里的女�
 cover: ../../assets/amiya-mod/ending.webp
 coverAlt: 替换后的一张结局 CG：喝醉的阿米娅一手拿酒瓶一手举杯，身后坐着一只阿米娅人偶
 coverPosition: center 20%
+thumb: ../../assets/thumbs/amiya-mod.webp
 order: 10
 aside: 让别人家的角色喝成这个样子……罗德岛那边知道吗？
 mood: annoyed

@@ -19,7 +19,9 @@ npm run dev
 | 首页的项目卡片（加项目、分组、一句话介绍、分组旁栞的吐槽） | `src/data/projects.ts` |
 | 项目介绍页（`aside` 是栞在页边说的话） | `src/content/projects/*.md`，文件名就是网址 |
 | 文章（`shiori` 是栞在文末的读后感，可不写） | `src/content/posts/*.md`，`draft: true` 的不会上线 |
+| 栞被戳、打瞌睡、醒来时说的话 | `src/site.ts` 里的 `POKES`、`DOZE`、`WAKE` |
 | 配色和正文排版 | `src/styles/global.css` |
+| 动效（入场、换页、按钮反馈） | `src/styles/motion.css`，开关在 `src/scripts/boot.js` |
 
 ### 加一个项目页
 
@@ -35,6 +37,7 @@ npm run dev
 | `coverPosition` | 大图裁切时保留哪块，比如 `top`、`80% 25%` |
 | `coverFit: contain` | 整张放进去不裁，适合透明底插画 |
 | `icon` | 标题旁的方形小图标 |
+| `thumb` | 首页卡片左上角的小图，168×168，放在 `src/assets/thumbs/`。不写就用 `icon` |
 | `featured: true` | 放进首页"主力项目"（要有 `cover`） |
 | `order` | 排序：主力项目和页底"上一个 / 下一个"都按它 |
 
@@ -54,6 +57,14 @@ project: shiori   # 可选，关联到某个项目页
 ```
 
 正文里的图片后面紧跟一行 `*说明*`，会显示成图注。
+
+## 动效
+
+- 访客的系统开了"减少动态效果"，或者浏览器禁用了 JavaScript 时，内容直接显示，不播动画。
+- 首页开场每次会话只播一次。想重看，在控制台运行 `sessionStorage.clear()` 再刷新。
+- 给元素加 `data-enter="rise"`（或 `write`、`deal`、`note`），滚动到它时会入场。
+- 换页变形和阅读进度条要浏览器支持才有，不支持时就是普通页面。
+- 滚动驱动的动画（`animation-timeline`）不要和 `animation` 简写一起用，压缩后会失效。开发服务器里看不出来，改完要用 `npm run build` 再 `npm run preview` 检查。
 
 ## 星标和更新时间
 

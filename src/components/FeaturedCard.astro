@@ -13,16 +13,16 @@ const { title, tagline, cover, coverAlt, coverPosition } = entry.data;
 const links = PROJECTS.find((p) => p.repo === entry.data.repo)?.links ?? [];
 ---
 
-<article class="featured">
-  <div class="shot">
-    {cover && <Image src={cover} alt={coverAlt} widths={[400, 800]} sizes="(max-width: 860px) 100vw, 360px" style={`object-position:${coverPosition}`} />}
+<article class="featured" data-card={`/projects/${entry.id}/`} data-enter="deal" style={`--i:${index};--tilt:${[-5, 3, 6][index % 3]}deg`}>
+  <div class:list={['shot', { tall: coverPosition === 'top' }]} data-vt="cover">
+    {cover && <Image src={cover} alt={coverAlt} widths={[400, 800]} sizes="(max-width: 860px) 100vw, 360px" style={`--at:${coverPosition}`} />}
   </div>
   <div class="body">
     <span class="no hand">No.{String(index + 1).padStart(2, '0')}</span>
-    <h3><a href={`/projects/${entry.id}/`}>{title}</a></h3>
+    <h3><a href={`/projects/${entry.id}/`}><span data-vt="title">{title}</span></a></h3>
     <p>{tagline}</p>
     {links.length > 0 && (
-      <p class="chip-links">{links.map((l) => <a href={l.href} rel="noopener">{l.label} ↗</a>)}</p>
+      <p class="chip-links">{links.map((l) => <a href={l.href} rel="noopener">{l.label} <span class="arr">↗</span></a>)}</p>
     )}
     <RepoMeta info={info} />
   </div>
@@ -32,16 +32,21 @@ const links = PROJECTS.find((p) => p.repo === entry.data.repo)?.links ?? [];
   .featured {
     position: relative; display: flex; flex-direction: column; overflow: hidden;
     background: var(--card); border: 1px solid var(--line); border-radius: 22px;
-    box-shadow: var(--shadow); transition: transform .25s, box-shadow .25s;
+    box-shadow: var(--shadow); transition: transform .35s var(--ease-out), box-shadow .35s;
   }
-  .featured:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
-  .featured:hover img { transform: scale(1.03); }
+  .featured:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
   .shot { aspect-ratio: 16 / 11; overflow: hidden; background: var(--paper-2); border-bottom: 1px solid var(--line); }
-  .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at); transition: transform .6s var(--ease-out), object-position 1s var(--ease-out); }
+  /* 悬停：普通图微微放大；长截图慢慢往下卷，把被裁掉的部分露出来。 */
+  @media (hover: hover) {
+    :global(.motion) .featured:hover .shot:not(.tall) img { transform: scale(1.04); }
+    :global(.motion) .featured:hover .tall img { object-position: bottom; transition: object-position 3.2s .15s cubic-bezier(.45, 0, .3, 1); }
+  }
   .body { display: flex; flex-direction: column; gap: 8px; padding: 18px 22px 22px; flex: 1; }
   .no { font-size: 20px; color: var(--chestnut-2); line-height: 1; }
   h3 { font-size: 22px; font-weight: 900; }
   h3 a { color: var(--ink); text-decoration: none; }
+  h3 [data-vt] { display: inline-block; }
   h3 a::after { content: ""; position: absolute; inset: 0; }
   p { margin: 0 0 4px; font-size: 15px; line-height: 1.75; color: var(--ink-2); flex: 1; }
   .chip-links { flex: none; margin-bottom: 6px; }

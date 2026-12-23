@@ -1,53 +1,257 @@
 ---
 // 佐藤栞 + 对话气泡。mood 决定用哪张 Q 版图。
+// 点她会跳一下、换表情和台词（台词在 src/site.ts 的 POKES），大号的放久了会打瞌睡。
 import { Image } from 'astro:assets';
 import happy from '../assets/mascot/chibi-happy.webp';
 import sleepy from '../assets/mascot/chibi-sleepy.webp';
 import annoyed from '../assets/mascot/chibi-annoyed.webp';
+import { typing } from '../lib/typing';
+import { DOZE, POKES, WAKE, type Mood } from '../site';
 
 interface Props {
   line: string;
-  mood?: 'happy' | 'sleepy' | 'annoyed';
+  mood?: Mood;
   size?: 'large' | 'small';
 }
 
 const { line, mood = 'happy', size = 'large' } = Astro.props;
-const art = { happy, sleepy, annoyed }[mood];
+const arts = { happy, sleepy, annoyed };
+const moods = Object.keys(arts) as Mood[];
+const large = size === 'large';
+const script = { lines: [{ line, mood }, ...POKES], doze: DOZE, wake: WAKE };
 ---
 
-<figure class:list={['mascot', size]}>
-  <blockquote class="bubble"><p>{line}</p></blockquote>
-  <Image src={art} alt="佐藤栞（Q 版）" widths={[220, 440]} sizes={size === 'large' ? '220px' : '120px'} loading={size === 'large' ? 'eager' : 'lazy'} />
+<figure class:list={['mascot', size]} data-mascot={JSON.stringify(script)}>
+  <blockquote class="slot">
+    <p class="bubble">
+      <span class="visually-hidden" data-text aria-live="polite">{line}</span>
+      <span data-voice aria-hidden="true">{typing(line, 1150).map(({ char, at }) => <i style={`animation-delay:${at}ms`}>{char}</i>)}</span>
+    </p>
+  </blockquote>
+  <button class="poke" type="button" aria-label="戳一下佐藤栞">
+    <span class="ground"></span>
+    <span class="body">
+      {moods.map((m) => (
+        <Image
+          class:list={['art', { on: m === mood }]} data-mood={m} src={arts[m]} alt=""
+          widths={[220, 440]} sizes={large ? '220px' : '120px'} loading={large && m === mood ? 'eager' : 'lazy'}
+        />
+      ))}
+    </span>
+  </button>
   <figcaption class="hand">— 栞</figcaption>
 </figure>
 
+<script>
+  import { typing } from '../lib/typing';
+  import type { Mood } from '../site';
+
+  interface Line { line: string; mood: Mood }
+
+  const root = document.documentElement;
+  const moving = () => root.classList.contains('motion');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+
+  // 跳起来时从头上冒出来的小记号，和三张图的画风对应。
+  const MARKS: Record<Mood, string> = {
+    happy: '<svg viewBox="0 0 24 24"><ellipse cx="8" cy="18.5" rx="4.2" ry="3" transform="rotate(-20 8 18.5)" fill="currentColor"/><path d="M11.8 17.5V4c.6 3.6 5.6 4 5.2 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    annoyed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 3c.5 4-1.5 6-6 6M15 3c-.5 4 1.5 6 6 6M9 21c.5-4-1.5-6-6-6M15 21c-.5-4 1.5-6 6-6"/></svg>',
+    sleepy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h11L6 18h12"/></svg>',
+  };
+
+  function setup(fig: HTMLElement) {
+    const { lines, doze, wake } = JSON.parse(fig.dataset.mascot!) as { lines: Line[]; doze: Line; wake: Line };
+    const slot = fig.querySelector<HTMLElement>('.slot')!;
+    const bubble = fig.querySelector<HTMLElement>('.bubble')!;
+    const text = fig.querySelector<HTMLElement>('[data-text]')!;
+    const voice = fig.querySelector<HTMLElement>('[data-voice]')!;
+    const button = fig.querySelector<HTMLButtonElement>('.poke')!;
+    const body = fig.querySelector<HTMLElement>('.body')!;
+    const ground = fig.querySelector<HTMLElement>('.ground')!;
+    const arts = [...fig.querySelectorAll<HTMLElement>('.art')];
+    let index = 0;
+    let swap = 0;
+
+    const show = ({ line, mood }: Line) => {
+      arts.forEach((art) => art.classList.toggle('on', art.dataset.mood === mood));
+      text.textContent = line;
+      voice.replaceChildren(...typing(line, 60).map(({ char, at }) => {
+        const el = document.createElement('i');
+        el.textContent = char;
+        el.style.animationDelay = `${at}ms`;
+        return el;
+      }));
+    };
+
+    const act = (next: Line, jump = true) => {
+      // 台词长短不一，先锁住气泡区的高度，免得下面的内容跟着跳。
+      slot.style.minHeight = `${slot.offsetHeight}px`;
+      fig.classList.add('live');
+      clearTimeout(swap);
+      if (!moving()) return show(next);
+
+      body.getAnimations().forEach((a) => a.id === 'hop' && a.cancel());
+      if (jump) {
+        const height = fig.classList.contains('large') ? 30 : 16;
+        body.animate([
+          { transform: 'none', easing: 'ease-out' },
+          { transform: 'scale(1.07, .9)', offset: 0.18, easing: 'cubic-bezier(.2,.7,.4,1)' },
+          { transform: `translateY(-${height}px) scale(.97, 1.04)`, offset: 0.48, easing: 'cubic-bezier(.6,0,.8,.4)' },
+          { transform: 'scale(1.06, .93)', offset: 0.76, easing: 'ease-out' },
+          { transform: 'none' },
+        ], { duration: 560, id: 'hop' });
+        ground.animate([
+          { transform: 'none' }, { transform: 'scale(1.08)', offset: 0.18 },
+          { transform: 'scale(.72)', opacity: 0.45, offset: 0.48 }, { transform: 'scale(1.08)', offset: 0.76 }, { transform: 'none' },
+        ], { duration: 560 });
+      }
+      // 趁压扁的那一下换图，看不出切换。
+      swap = window.setTimeout(() => {
+        show(next);
+        bubble.animate([{ transform: 'scale(.86)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+        marks(next.mood);
+      }, jump ? 100 : 0);
+    };
+
+    const marks = (mood: Mood) => {
+      for (let n = 0; n < 3; n++) {
+        const mark = document.createElement('span');
+        mark.className = `mark ${mood}`;
+        mark.innerHTML = MARKS[mood];
+        mark.style.left = `${[14, 82, 66][n]}%`;
+        mark.style.top = `${[20, 14, -2][n]}%`;
+        button.append(mark);
+        const drift = [-16, 18, 8][n];
+        mark.animate([
+          { opacity: 0, transform: 'translate(-50%, 10px) scale(.4)' },
+          { opacity: 1, transform: `translate(calc(-50% + ${drift * 0.4}px), -8px) rotate(${drift}deg)`, offset: 0.3 },
+          { opacity: 0, transform: `translate(calc(-50% + ${drift}px), -40px) rotate(${-drift}deg)` },
+        ], { duration: 1100, delay: n * 110, easing: 'ease-out', fill: 'both' }).finished.finally(() => mark.remove());
+      }
+    };
+
+    // 滚出画面就不用呼吸了。
+    new IntersectionObserver(([e]) => fig.classList.toggle('away', !e.isIntersecting)).observe(fig);
+
+    let dozing = false;
+    button.addEventListener('click', () => {
+      dozing = false;
+      index = (index + 1) % lines.length;
+      act(lines[index]);
+    });
+
+    if (!fig.classList.contains('large')) return;
+
+    // 45 秒没有动静就睡着，一动鼠标或滚动就醒。
+    let idle = 0;
+    const stir = () => {
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { dozing = true; act(doze, false); }, 45_000);
+      if (dozing) { dozing = false; act(wake); }
+    };
+    if (moving()) {
+      for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll']) addEventListener(type, stir, { passive: true });
+      stir();
+    }
+
+    // 朝鼠标那边歪一点。
+    let frame = 0;
+    addEventListener('pointermove', (e) => {
+      if (!finePointer.matches || !moving() || dozing || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const box = button.getBoundingClientRect();
+        const lean = Math.max(-1, Math.min(1, (e.clientX - box.left - box.width / 2) / 420));
+        body.style.setProperty('--lean', lean.toFixed(3));
+      });
+    }, { passive: true });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-mascot]').forEach(setup);
+</script>
+
 <style>
   .mascot { margin: 0; display: grid; justify-items: center; position: relative; }
-  .mascot img { width: 220px; filter: drop-shadow(0 18px 18px #8c5b4c2e); }
-  .mascot.small img { width: 120px; }
+  .slot { margin: 0 0 14px; display: grid; align-items: end; justify-items: center; }
+  .large .slot { min-height: 84px; }
   .bubble {
-    margin: 0 0 14px; padding: 14px 20px; max-width: 280px;
+    margin: 0; padding: 14px 20px; max-width: 280px;
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     box-shadow: var(--shadow); position: relative; font-size: 15.5px; line-height: 1.7; color: var(--ink);
+    transform-origin: 50% calc(100% + 9px);
   }
   .bubble::after {
     content: ""; position: absolute; left: 50%; bottom: -9px; width: 16px; height: 16px;
     background: var(--card); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
     transform: translateX(-50%) rotate(45deg);
   }
-  .bubble p { margin: 0; }
+  .bubble i, .bubble :global(i) { font-style: normal; }
   .small .bubble { font-size: 14.5px; padding: 12px 16px; }
-  figcaption { position: absolute; right: 6%; bottom: 8%; font-size: 24px; color: var(--chestnut-2); transform: rotate(-6deg); }
+
+  .poke {
+    position: relative; display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :global(.js) .poke { cursor: pointer; }
+  .poke:focus-visible { border-radius: 24px; }
+  /* 三张图叠在一起，只显示当前表情；脚底对齐。 */
+  .body {
+    position: relative; display: grid; align-items: end; transform-origin: 50% 97%;
+    rotate: calc(var(--lean, 0) * 2.6deg); translate: calc(var(--lean, 0) * 3px) 0; transition: rotate .5s var(--ease-out), translate .5s var(--ease-out);
+  }
+  .art { grid-area: 1 / 1; width: 220px; visibility: hidden; }
+  .art.on { visibility: visible; }
+  .small .art { width: 120px; }
+  .ground {
+    position: absolute; left: 18%; right: 18%; bottom: -1.5%; height: 5%; border-radius: 50%;
+    background: radial-gradient(closest-side, #8c5b4c59, #8c5b4c00);
+  }
+  .poke :global(.mark) { position: absolute; width: 24px; pointer-events: none; opacity: 0; }
+  .small .poke :global(.mark) { width: 17px; }
+  .poke :global(.mark svg) { display: block; }
+  .poke :global(.happy) { color: var(--chestnut-2); }
+  .poke :global(.annoyed) { color: #d9776a; }
+  .poke :global(.sleepy) { color: #8b93b5; }
+
+  figcaption { position: absolute; right: 6%; bottom: 8%; font-size: 24px; color: var(--chestnut-2); transform: rotate(-6deg); pointer-events: none; }
   .small figcaption { display: none; }
+
+  :global(.motion) .body { animation: breathe 3.8s ease-in-out infinite; }
+  @media (hover: hover) {
+    :global(.motion) .poke:hover .body { animation-duration: 1.9s; }
+  }
+  .away .body { animation-play-state: paused; }
+  @keyframes breathe { 50% { scale: 1.008 .984; } }
+
+  /* 台词一个字一个字冒出来。小号的不在开场打字，戳过之后（.live）才打。 */
+  :global(.motion) .live [data-voice] :global(i),
+  :global(.motion:not(.seen)) .large [data-voice] :global(i) { animation: char .12s linear backwards; }
+
+  /* 首页开场：从右边蹦两下进来，站稳后开口。 */
+  :global(.motion:not(.seen)) .large .body { animation: hop-in .95s .25s backwards, breathe 3.8s 1.2s ease-in-out infinite; }
+  :global(.motion:not(.seen)) .large .ground { animation: rise .4s .8s backwards; }
+  :global(.motion:not(.seen)) .large:not(.live) .bubble { animation: pop .4s 1.05s var(--ease-pop) backwards; }
+  :global(.motion:not(.seen)) .large figcaption { animation: write .5s 1.9s backwards; }
+  @keyframes hop-in {
+    0% { opacity: 0; transform: translateX(84px); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+    12% { opacity: 1; }
+    26% { transform: translate(58px, -30px) scale(.97, 1.04); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+    48% { transform: translate(34px, 0) scale(1.06, .92); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+    68% { transform: translate(12px, -18px) scale(.98, 1.03); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+    86% { transform: scale(1.05, .94); animation-timing-function: ease-out; }
+    100% { transform: none; }
+  }
 
   /* 窄屏时项目页边上的小栞改成横排：左边人，右边气泡。 */
   @media (max-width: 960px) {
     .small { grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 0 14px; }
-    .small img { grid-row: 1; grid-column: 1; width: 72px; }
-    .small .bubble { grid-row: 1; grid-column: 2; margin: 0; max-width: none; }
+    .small .poke { grid-row: 1; grid-column: 1; }
+    .small .art { width: 72px; }
+    .small .slot { grid-row: 1; grid-column: 2; margin: 0; align-items: center; }
+    .small .bubble { max-width: none; transform-origin: -8px 50%; }
     .small .bubble::after { left: -1px; top: 50%; bottom: auto; transform: translate(-50%, -50%) rotate(135deg); }
   }
   @media (max-width: 640px) {
-    .large img { width: 160px; }
+    .large .art { width: 160px; }
   }
 </style>

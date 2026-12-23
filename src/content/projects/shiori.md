@@ -5,6 +5,7 @@ tagline: 装在自己电脑上的 AI 聊天伙伴。在网页里聊天，也能�
 cover: ../../assets/shiori/hero.webp
 coverAlt: 佐藤栞围着格子围巾、拿着冰美式的插画
 coverPosition: 80% 25%
+thumb: ../../assets/thumbs/shiori.webp
 order: 1
 featured: true
 aside: 我才不是这个软件的吉祥物……好吧，默认人格确实是我。

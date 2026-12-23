@@ -17,5 +17,16 @@ export const SHIORI: Record<string, { line: string; mood: Mood }> = {
   footer: { line: '翻到最底下了？……还挺有耐心的嘛。', mood: 'sleepy' },
 };
 
+// 戳栞的时候她说的话，按顺序轮着来，说完一圈回到原来那句。一句最好不超过 28 个字（气泡两行）。
+export const POKES: { line: string; mood: Mood }[] = [
+  { line: '……戳我干什么。', mood: 'annoyed' },
+  { line: '哼，还算有眼光。……我说的是这些项目。', mood: 'happy' },
+  { line: '昨晚练贝斯练太晚了，让我眯一会儿。', mood: 'sleepy' },
+  { line: '再戳就不带路了。', mood: 'annoyed' },
+];
+// 首页放着 45 秒不动她会睡着；一动鼠标就醒。
+export const DOZE: { line: string; mood: Mood } = { line: '呼……', mood: 'sleepy' };
+export const WAKE: { line: string; mood: Mood } = { line: '我没睡着，只是闭了会儿眼睛。', mood: 'annoyed' };
+
 export const githubUrl = (repo?: string) =>
   `https://github.com/${SITE.github}${repo ? `/${repo}` : ''}`;

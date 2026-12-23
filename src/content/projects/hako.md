@@ -5,6 +5,7 @@ tagline: 用 Flutter 写的 Android 应用，把看漫画、读小说和找番�
 cover: ../../assets/hako/cover.webp
 coverAlt: 次元匣的书架、漫画详情和番剧「找播放源」三个页面（截图测试里的示例数据）
 coverPosition: top
+thumb: ../../assets/thumbs/hako.webp
 order: 9
 aside: 漫画、小说、番剧全塞进一个 App……这是打算以后都不出门了吗。
 mood: sleepy

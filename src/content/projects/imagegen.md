@@ -5,6 +5,7 @@ tagline: 在 QQ 里请角色画画、拍照、自拍或改图。画不画由她�
 cover: ../../assets/imagegen/selfie.webp
 coverAlt: 佐藤栞围着格子围巾，手里举着三张穿不同衣服的拍立得
 coverFit: contain
+thumb: ../../assets/thumbs/imagegen.webp
 order: 2
 aside: 自拍之前会先问我愿不愿意。……这一点，算你们还有点良心。
 mood: annoyed

@@ -3,6 +3,8 @@
 import '@fontsource-variable/noto-serif-sc';
 import '@fontsource-variable/caveat';
 import '../styles/global.css';
+import '../styles/motion.css';
+import boot from '../scripts/boot.js?raw';
 import ShioriNote from '../components/ShioriNote.astro';
 import { SHIORI, SITE, githubUrl } from '../site';
 
@@ -14,9 +16,11 @@ interface Props {
   /** 分享到聊天软件时的预览图（站内路径），不给就用 public/og.jpg。 */
   image?: string;
   type?: 'website' | 'article';
+  /** 导航栏底下显示阅读进度（一条栞的格子围巾）。 */
+  progress?: boolean;
 }
 
-const { title, description = SITE.description, nav, image = '/og.jpg', type = 'website' } = Astro.props;
+const { title, description = SITE.description, nav, image = '/og.jpg', type = 'website', progress = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
@@ -44,6 +48,7 @@ const links = [
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f8f1ea" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <script is:inline set:html={boot} />
   </head>
   <body>
     <a class="skip visually-hidden" href="#main">跳到正文</a>
@@ -57,9 +62,10 @@ const links = [
           {links.map((l) => (
             <a href={l.href} aria-current={nav === l.id ? 'page' : undefined}>{l.label}</a>
           ))}
-          <a class="gh" href={githubUrl()} rel="noopener">GitHub ↗</a>
+          <a class="gh" href={githubUrl()} rel="noopener">GitHub <span class="arr">↗</span></a>
         </nav>
       </div>
+      {progress && <div class="progress" aria-hidden="true"><span class="scarf"></span></div>}
     </header>
 
     <main id="main">
@@ -83,6 +89,7 @@ const links = [
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     backdrop-filter: blur(14px) saturate(1.2);
     border-bottom: 1px solid #eadcd099;
+    view-transition-name: site-nav;
   }
   .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 900 19px/1 var(--serif); }
@@ -95,10 +102,22 @@ const links = [
   }
   nav a:hover { color: var(--ink); }
   nav a:hover::after, nav a[aria-current='page']::after { transform: scaleX(1); }
+  /* 换栏目时，下划线从旧栏目滑到新栏目。 */
+  nav a[aria-current='page']::after { view-transition-name: nav-mark; }
   nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
   nav .gh { padding: 6px 14px; border-radius: 999px; background: var(--navy); color: #fbf4ee; font-weight: 600; font-size: 14px; }
   nav .gh::after { display: none; }
   nav .gh:hover { background: var(--navy-2); color: #fff; }
+  /* 阅读进度：格子围巾从左边织出来，末端带流苏。只在支持滚动驱动动画的浏览器里出现。 */
+  .progress { display: none; }
+  @supports (animation-timeline: scroll()) {
+    :global(.motion) .progress { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 14px; overflow: hidden; pointer-events: none; }
+    .scarf { display: block; position: relative; height: 7px; margin-right: 12px; background: var(--plaid); box-shadow: 0 2px 5px -2px #8c5b4c80; }
+    /* 不用 animation 简写：压缩时 timeline 会被并进简写里，浏览器不认，整条失效。 */
+    .scarf { animation-name: knit; animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+    .scarf::after { content: ""; position: absolute; left: 100%; top: 0; width: 10px; height: 7px; background: repeating-linear-gradient(#c08f80 0 1px, transparent 1px 2px); }
+  }
+  @keyframes knit { from { transform: translateX(calc(-100% - 12px)); } to { transform: translateX(12px); } }
   .skip:focus { position: fixed; left: 12px; top: 12px; width: auto; height: auto; clip: auto; z-index: 100; padding: 8px 14px; background: var(--card); border-radius: 8px; }
 
   .footer { margin-top: 48px; padding: 32px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }

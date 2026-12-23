@@ -1,6 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Zoom from '../../components/Zoom.astro';
 import ShioriNote from '../../components/ShioriNote.astro';
 import { formatDate } from '../../lib/github';
 import { getPosts, getProjectPages } from '../../lib/content';
@@ -17,7 +18,7 @@ const { Content } = await render(entry);
 const projectPage = project ? (await getProjectPages()).find((p) => p.id === project) : undefined;
 ---
 
-<Base title={title} description={summary} nav="posts" type="article">
+<Base title={title} description={summary} nav="posts" type="article" progress>
   <article class="wrap post">
     <header>
       <a class="back" href="/posts/">← 所有文章</a>
@@ -36,6 +37,7 @@ const projectPage = project ? (await getProjectPages()).find((p) => p.id === pro
       </footer>
     )}
   </article>
+  <Zoom />
 </Base>
 
 <style>

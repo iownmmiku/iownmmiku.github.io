@@ -19,6 +19,8 @@ const projects = defineCollection({
       coverFit: z.enum(['cover', 'contain']).default('cover'),
       /** 标题旁的小图标（方图）。 */
       icon: image().optional(),
+      /** 首页小卡片上的方形小图。不写就用 icon。 */
+      thumb: image().optional(),
       /** 放进首页"主力项目"。主力项目必须有 cover。 */
       featured: z.boolean().default(false),
       /** 排序：主力项目、项目页底部的"上一个/下一个"都按它。 */

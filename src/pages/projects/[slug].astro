@@ -4,6 +4,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Mascot from '../../components/Mascot.astro';
 import RepoMeta from '../../components/RepoMeta.astro';
+import Zoom from '../../components/Zoom.astro';
 import PostList from '../../components/PostList.astro';
 import { githubUrl } from '../../site';
 import { getRepos } from '../../lib/github';
@@ -31,19 +32,19 @@ const related = (await getPosts()).filter((p) => p.data.project === entry.id);
 const ogImage = cover && coverFit === 'cover' ? (await getImage({ src: cover, width: 1200, format: 'jpeg' })).src : undefined;
 ---
 
-<Base title={title} description={tagline} nav="projects" image={ogImage}>
+<Base title={title} description={tagline} nav="projects" image={ogImage} progress>
   <article>
     <header class="head wrap">
       <a class="back" href="/#projects">← 所有项目</a>
       <div class="title">
         {icon && <Image class="icon" src={icon} alt="" widths={[72, 144]} sizes="72px" loading="eager" />}
-        <h1>{title}</h1>
+        <h1><span>{title}</span></h1>
       </div>
       <p class="tagline">{tagline}</p>
       <div class="row">
         <div class="actions">
-          <a class="btn primary" href={githubUrl(repo)} rel="noopener">GitHub 仓库 ↗</a>
-          {links.map((l) => <a class="btn ghost" href={l.href} rel="noopener">{l.label} ↗</a>)}
+          <a class="btn primary" href={githubUrl(repo)} rel="noopener">GitHub 仓库 <span class="arr">↗</span></a>
+          {links.map((l) => <a class="btn ghost" href={l.href} rel="noopener">{l.label} <span class="arr">↗</span></a>)}
         </div>
         <RepoMeta info={info} />
       </div>
@@ -66,7 +67,7 @@ const ogImage = cover && coverFit === 'cover' ? (await getImage({ src: cover, wi
 
     {related.length > 0 && (
       <section class="section wrap">
-        <div class="section-head"><div><span class="kicker">notes</span><h2>相关文章</h2></div></div>
+        <div class="section-head"><div><span class="kicker" data-enter="write">notes</span><h2>相关文章</h2></div></div>
         <PostList posts={related} />
       </section>
     )}
@@ -88,6 +89,7 @@ const ogImage = cover && coverFit === 'cover' ? (await getImage({ src: cover, wi
       </nav>
     )}
   </article>
+  <Zoom />
 </Base>
 
 <style>
@@ -97,6 +99,9 @@ const ogImage = cover && coverFit === 'cover' ? (await getImage({ src: cover, wi
   .title { display: flex; align-items: center; gap: 18px; margin: 14px 0 12px; }
   .title :global(.icon) { flex: none; width: 72px; height: 72px; border-radius: 18px; box-shadow: var(--shadow); }
   h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 900; }
+  /* 从首页卡片换过来时，卡片上的图和标题会变形成这两个（见 src/scripts/boot.js）。 */
+  h1 span { display: inline-block; view-transition-name: project-title; }
+  .cover img, .title:not(:has(~ .cover)) :global(.icon) { view-transition-name: project-cover; }
   .tagline { margin: 0; max-width: 40em; font-size: 18px; color: var(--ink-2); }
   .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 26px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }

@@ -22,7 +22,7 @@ const featured = pages.filter((p) => p.data.featured && p.data.cover);
       <p class="lead">{SITE.description}</p>
       <div class="actions">
         <a class="btn primary" href="#projects">看看做了什么</a>
-        <a class="btn ghost" href={githubUrl()} rel="noopener">GitHub 主页 ↗</a>
+        <a class="btn ghost" href={githubUrl()} rel="noopener">GitHub 主页 <span class="arr">↗</span></a>
       </div>
     </div>
     <Mascot line={SITE.mascotLine} />
@@ -30,7 +30,7 @@ const featured = pages.filter((p) => p.data.featured && p.data.cover);
 
   <section class="section wrap" id="featured">
     <div class="section-head">
-      <div><span class="kicker">featured</span><h2>主力项目</h2></div>
+      <div><span class="kicker" data-enter="write">featured</span><h2>主力项目</h2></div>
       <ShioriNote {...SHIORI.featured} />
     </div>
     <div class="featured-grid">
@@ -40,7 +40,7 @@ const featured = pages.filter((p) => p.data.featured && p.data.cover);
 
   <section class="section wrap" id="projects">
     <div class="section-head">
-      <div><span class="kicker">all projects</span><h2>全部项目</h2></div>
+      <div><span class="kicker" data-enter="write">all projects</span><h2>全部项目</h2></div>
       <a href={githubUrl() + '?tab=repositories'} rel="noopener">GitHub 上的全部仓库 ↗</a>
     </div>
     {GROUPS.map((group) => {
@@ -53,7 +53,9 @@ const featured = pages.filter((p) => p.data.featured && p.data.cover);
             {group.shiori && <ShioriNote class="group-note" {...group.shiori} />}
           </div>
           <div class="cards">
-            {items.map((p) => <ProjectCard project={p} info={repos.get(p.repo)} />)}
+            {items.map((p, i) => (
+              <ProjectCard project={p} info={repos.get(p.repo)} page={pages.find((page) => page.id === p.slug)} index={i} />
+            ))}
           </div>
         </div>
       );
@@ -62,7 +64,7 @@ const featured = pages.filter((p) => p.data.featured && p.data.cover);
 
   <section class="section wrap" id="posts">
     <div class="section-head">
-      <div><span class="kicker">notes</span><h2>最近写的</h2></div>
+      <div><span class="kicker" data-enter="write">notes</span><h2>最近写的</h2></div>
       <ShioriNote {...SHIORI.posts} />
       {posts.length > 5 && <a href="/posts/">全部文章 →</a>}
     </div>
@@ -87,7 +89,25 @@ const featured = pages.filter((p) => p.data.featured && p.data.cover);
   .group-head :global(.group-note) { margin-left: auto; }
   .group-head h3 { font-size: 20px; font-weight: 900; }
   .group-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  /* 宽屏一行三张，中等两张，手机一张；最后一行不满时，剩下的卡片把这一行撑满，不留空位。 */
+  .cards { display: grid; gap: 18px; }
+  @media (min-width: 641px) and (max-width: 960px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+    .cards > :global(:last-child:nth-child(odd)) { grid-column: span 2; }
+  }
+  @media (min-width: 961px) {
+    .cards { grid-template-columns: repeat(6, 1fr); }
+    .cards > :global(*) { grid-column: span 2; }
+    .cards > :global(:nth-last-child(2):nth-child(3n + 1)), .cards > :global(:last-child:nth-child(3n + 2)) { grid-column: span 3; }
+    .cards > :global(:last-child:nth-child(3n + 1)) { grid-column: span 6; }
+  }
+
+  /* 开场（一次访问只播一遍）：写招呼、标题升起，栞同时从右边蹦进来，她那边的动画在 Mascot.astro。 */
+  :global(.motion:not(.seen)) .hello { animation: write .7s .1s cubic-bezier(.5, .1, .4, 1) backwards; }
+  :global(.motion:not(.seen)) h1 { animation: title-up .8s .3s var(--ease-out) backwards; }
+  :global(.motion:not(.seen)) .lead { animation: rise .6s .55s var(--ease-out) backwards; }
+  :global(.motion:not(.seen)) .actions { animation: rise .6s .7s var(--ease-out) backwards; }
+  @keyframes title-up { from { clip-path: inset(0 -5% 100% -5%); transform: translateY(.45em); } to { clip-path: inset(-10% -5% -20% -5%); } }
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding-top: 40px; justify-items: start; }
@@ -96,6 +116,5 @@ const featured = pages.filter((p) => p.data.featured && p.data.cover);
   }
   @media (max-width: 640px) {
     .lead { font-size: 16.5px; }
-    .cards { grid-template-columns: 1fr; }
   }
 </style>
